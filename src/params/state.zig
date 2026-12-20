@@ -87,14 +87,14 @@ pub fn outputToNormalized(value: f64) f64 {
 /// recovered by rounding rather than by trusting the exact value.
 pub fn modeIndexFromNormalized(value: f64) u8 {
     const steps: f64 = @floatFromInt(mode_step_count);
-    return @intFromFloat(@round(normalized(value) * steps));
+    return @round(normalized(value) * steps);
 }
 
 /// A stepped parameter's plain value is its step index.
 pub fn modeIndexFromPlain(plain: f64) u8 {
     if (!std.math.isFinite(plain)) return 0;
     const steps: f64 = @floatFromInt(mode_step_count);
-    return @intFromFloat(std.math.clamp(@round(plain), 0, steps));
+    return @round(std.math.clamp(plain, 0, steps));
 }
 
 pub fn modeIndexToNormalized(index: u8) f64 {

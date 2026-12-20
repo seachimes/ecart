@@ -7,7 +7,7 @@ const Modules = struct {
     plugin: *std.Build.Module,
 };
 
-fn makeModules(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) Modules {
+fn makeModules(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.lang.Optimize) Modules {
     const params = b.createModule(.{
         .root_source_file = b.path("src/params/state.zig"),
         .target = target,
@@ -57,11 +57,11 @@ pub fn build(b: *std.Build) void {
     });
     const harness = b.addExecutable(.{ .name = "harness", .root_module = harness_module });
     const run_harness = b.addRunArtifact(harness);
-    run_harness.addArtifactArg(library);
+    run_harness.addArtifactArg2(library, .{});
     const integration = b.step("integration", "Run the VST3 ABI integration harness");
     integration.dependOn(&run_harness.step);
 
-    const safe_modules = makeModules(b, target, .ReleaseSafe);
+    const safe_modules = makeModules(b, target, .safe);
     const safe_library = b.addLibrary(.{
         .name = "ecart-safe",
         .linkage = .dynamic,
@@ -70,7 +70,7 @@ pub fn build(b: *std.Build) void {
     const safe_harness_module = b.createModule(.{
         .root_source_file = b.path("test/harness.zig"),
         .target = target,
-        .optimize = .ReleaseSafe,
+        .optimize = .safe,
         .link_libc = true,
         .imports = &.{.{ .name = "vst3abi", .module = safe_modules.abi }},
     });
@@ -79,8 +79,8 @@ pub fn build(b: *std.Build) void {
         .root_module = safe_harness_module,
     });
     const run_safe_harness = b.addRunArtifact(safe_harness);
-    run_safe_harness.addArtifactArg(safe_library);
-    const release_safe = b.step("release-safe", "Run tests and integration with ReleaseSafe");
+    run_safe_harness.addArtifactArg2(safe_library, .{});
+    const release_safe = b.step("release-safe", "Run tests and integration in safe mode");
     release_safe.dependOn(&run_safe_harness.step);
     for ([_]*std.Build.Module{
         safe_modules.params,
@@ -95,12 +95,12 @@ pub fn build(b: *std.Build) void {
     const release_dsp = b.createModule(.{
         .root_source_file = b.path("src/dsp/root.zig"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
     });
     const benchmark_module = b.createModule(.{
         .root_source_file = b.path("test/benchmark.zig"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
         .imports = &.{.{ .name = "dsp", .module = release_dsp }},
     });
     const benchmark_exe = b.addExecutable(.{ .name = "benchmark", .root_module = benchmark_module });
@@ -148,7 +148,7 @@ pub fn build(b: *std.Build) void {
     };
     for (targets) |item| {
         const resolved = b.resolveTargetQuery(item.query);
-        const cross_modules = makeModules(b, resolved, .ReleaseFast);
+        const cross_modules = makeModules(b, resolved, .fast);
         const cross_library = b.addLibrary(.{
             .name = "ecart",
             .linkage = .dynamic,

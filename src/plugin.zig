@@ -701,7 +701,7 @@ pub const Component = struct {
                     params.driveFromNormalized(value)
                 else
                     params.outputFromNormalized(value);
-                const s = std.fmt.bufPrint(&buf, "{d:.1}", .{plain}) catch return t.kInternalError;
+                const s = std.mem.print(&buf, "{d:.1}", .{plain}) catch return t.kInternalError;
                 writeStr128(string, s);
             },
             params.id_bias, params.id_width, params.id_mix => {
@@ -711,7 +711,7 @@ pub const Component = struct {
                     params.id_width => params.widthFromNormalized(value) * 100,
                     else => unreachable,
                 };
-                const s = std.fmt.bufPrint(&buf, "{d:.0}", .{plain}) catch return t.kInternalError;
+                const s = std.mem.print(&buf, "{d:.0}", .{plain}) catch return t.kInternalError;
                 writeStr128(string, s);
             },
             else => return t.kInvalidArgument,

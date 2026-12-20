@@ -73,7 +73,7 @@ pub const Engine = struct {
         {
             return error.InvalidSampleRate;
         }
-        const fade_length: u32 = @intFromFloat(@max(1, @round(mode_fade_seconds * sample_rate)));
+        const fade_length: u32 = @round(@max(1, mode_fade_seconds * sample_rate));
         return .{
             .sample_rate = sample_rate,
             .fade_position = fade_length,
@@ -199,7 +199,7 @@ pub const Engine = struct {
 pub fn tailSamples(sample_rate: f64) u32 {
     const seconds = @log(2.0 / filter.state_zero_threshold) /
         (2.0 * std.math.pi * dc_cutoff_hz);
-    return @intFromFloat(@ceil(sample_rate * seconds + latency_samples));
+    return @ceil(sample_rate * seconds + latency_samples);
 }
 
 fn sanitize(value: f32) f64 {
