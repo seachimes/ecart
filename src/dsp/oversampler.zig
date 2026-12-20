@@ -49,7 +49,7 @@ fn pairedShape(comptime mode: Mode, driven: f64, bias: f64, bias_shaped: f64) St
 }
 
 pub const tap_count = latency_samples * oversample_factor + 1;
-const input_history = (tap_count + oversample_factor - 1) / oversample_factor;
+const input_history = @divCeil(tap_count, oversample_factor);
 
 pub const taps = designTaps();
 

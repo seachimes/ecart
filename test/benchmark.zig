@@ -11,7 +11,7 @@ fn benchmark(init: std.process.Init, mode: dsp.Mode, sample_rate: f64) !f64 {
     var input_right: [block_size]f32 = undefined;
     var output_left: [block_size]f32 = undefined;
     var output_right: [block_size]f32 = undefined;
-    const total_samples: usize = @intFromFloat(sample_rate * benchmark_seconds);
+    const total_samples: usize = @trunc(sample_rate * benchmark_seconds);
     const settings: dsp.Settings = .{
         .enabled = true,
         .mode = mode,
@@ -37,7 +37,7 @@ fn benchmark(init: std.process.Init, mode: dsp.Mode, sample_rate: f64) !f64 {
     // while it runs, both curves are evaluated and the cost is not
     // representative.
     var warmup: usize = 0;
-    const warmup_samples: usize = @intFromFloat(0.05 * sample_rate);
+    const warmup_samples: usize = @trunc(0.05 * sample_rate);
     while (warmup < warmup_samples) : (warmup += block_size) {
         engine.process(&input_left, &input_right, &output_left, &output_right, settings);
     }

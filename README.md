@@ -41,7 +41,7 @@ is disturbed by the switch.
 
 ## Building
 
-Zig 0.16.0 is required.
+Zig 0.17.1 is required.
 
 ```sh
 zig build

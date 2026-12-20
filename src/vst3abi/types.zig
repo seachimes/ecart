@@ -14,7 +14,7 @@ pub const ParamID = u32;
 pub const String128 = [128]u16;
 pub const SpeakerArrangement = u64;
 
-const com_compatible = builtin.os.tag == .windows;
+const com_compatible = builtin.target.os.tag == .windows;
 
 /// SMTG_INLINE_UID: COM-compatible byte order on Windows (l1 LE, l2 halves
 /// swapped), plain big-endian elsewhere.
@@ -51,7 +51,7 @@ pub fn iidEql(a: *const TUID, b: *const TUID) bool {
 
 test "uid byte order (non-COM / big-endian per u32)" {
     const id = uid(0x00000000, 0x00000000, 0xC0000000, 0x00000046);
-    if (@import("builtin").os.tag != .windows) {
+    if (!com_compatible) {
         try std.testing.expectEqual(@as(u8, 0x00), id[0]);
         try std.testing.expectEqual(@as(u8, 0xC0), id[8]);
         try std.testing.expectEqual(@as(u8, 0x46), id[15]);
